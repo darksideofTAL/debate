@@ -1,0 +1,126 @@
+diff --git a/miles/backends/fsdp_utils/actor.py b/miles/backends/fsdp_utils/actor.py
+index 69f9637..fcc9be6 100644
+--- a/miles/backends/fsdp_utils/actor.py
++++ b/miles/backends/fsdp_utils/actor.py
+@@ -29,8 +29,7 @@ from miles.utils.workers.rpc.common.wire_types import Pickled
+ 
+ from .adaptations.config_checks import validate_hf_config
+ from .adaptations.precision import apply_fp32_master, default_precision_policy, precision_forward_context
+-from .adaptations.specs import resolve_arch_adapter
+-from .hf_weight_iterator import FSDPHfWeightIterator
++from debate.miles_backend import GemmaAdapter, GemmaIterator
+ from .lr_scheduler import get_lr_scheduler
+ from .parallel import create_fsdp_parallel_state
+ from .plugins.hf_kernels import HubKernels
+@@ -90,7 +89,7 @@ class FSDPTrainRayActor(TorchNativeTrainRayActor):
+ 
+         self.load_hf_assets(with_processor=True)
+ 
+-        self.arch_adapter = resolve_arch_adapter(self.hf_config)
++        self.arch_adapter = GemmaAdapter()
+         validate_hf_config(self.hf_config, verified=self.arch_adapter.verified, rank=dist.get_rank())
+         self.precision_policy = self.arch_adapter.resolve_precision(default_precision_policy(args), args)
+ 
+@@ -134,7 +133,7 @@ class FSDPTrainRayActor(TorchNativeTrainRayActor):
+ 
+         if args.backend.optimizer == "adam":
+             self.optimizer = torch.optim.AdamW(
+-                self.model.parameters(),
++                (p for p in self.model.parameters() if p.requires_grad),
+                 lr=args.backend.lr,
+                 betas=(args.backend.adam_beta1, args.backend.adam_beta2),
+                 eps=args.backend.adam_eps,
+@@ -164,7 +163,7 @@ class FSDPTrainRayActor(TorchNativeTrainRayActor):
+         self.model_parts = [self.model]
+         self.optimizers = [self.optimizer]
+ 
+-        self.weight_updater = self._build_weight_updater(self.model, FSDPHfWeightIterator.build)
++        self.weight_updater = self._build_weight_updater(self.model, GemmaIterator.build)
+ 
+         checkpoint.finalize_load(self, checkpoint_payload)
+ 
+diff --git a/miles/backends/fsdp_utils/checkpoint.py b/miles/backends/fsdp_utils/checkpoint.py
+index 4803262..f463b2f 100644
+--- a/miles/backends/fsdp_utils/checkpoint.py
++++ b/miles/backends/fsdp_utils/checkpoint.py
+@@ -13,6 +13,7 @@ import torch.distributed.checkpoint as dcp
+ from torch.distributed.checkpoint.state_dict import get_state_dict, set_state_dict
+ from torch.distributed.checkpoint.stateful import Stateful
+ 
++from debate.lora import AdapterState
+ from miles.backends.training_utils.checkpoint.pending_save import PendingSave
+ from miles.backends.training_utils.checkpoint.tracker import CHECKPOINT_TRACKER_FILENAME, find_tracked_checkpoint
+ from miles.utils.audit_utils.config_snapshot.dumper import ConfigSnapshotDumper
+@@ -148,7 +149,7 @@ def load(actor: Any) -> dict[str, Any] | None:
+         ConfigSnapshotDumper.dump(
+             stage="checkpoint_load", config={"args": actor.args, "load": str(checkpoint_dir), "format": "fsdp"}
+         )
+-    model_state = ModelState(actor.model)
++    model_state = AdapterState(actor.model)
+     state_dict = {"model_state": model_state}
+ 
+     dcp.load(state_dict=state_dict, checkpoint_id=str(model_dir))
+@@ -247,7 +248,7 @@ def save(
+         save_optim_and_scheduler and hasattr(actor, "lr_scheduler") and actor.lr_scheduler is not None
+     )  # config-access-exempt: lr_scheduler is absent when the actor has no training state
+ 
+-    dcp_states = {"model": {"model_state": ModelState(actor.model)}}
++    dcp_states = {"model": {"model_state": AdapterState(actor.model)}}
+     if save_optimizer:
+         dcp_states["optimizer"] = {"optim_state": OptimizerState(actor.model, actor.optimizer)}
+     if save_lr_scheduler:
+diff --git a/train.py b/train.py
+index 25ee2ce..584c43f 100644
+--- a/train.py
++++ b/train.py
+@@ -3,6 +3,7 @@ import logging
+ 
+ from sglang.srt.constants import GPU_MEMORY_TYPE_CUDA_GRAPH, GPU_MEMORY_TYPE_KV_CACHE, GPU_MEMORY_TYPE_WEIGHTS
+ 
++from debate.runtime import final_evaluation, finish_due, request_final_evaluation
+ from miles.ray.checkpointer import CheckpointerContext, create_checkpointer
+ from miles.ray.placement_group import create_components, create_trainer_handles, maybe_start_api_server, update_weights
+ from miles.ray.rollout.eval_dispatch import EvalDispatcher
+@@ -109,6 +110,11 @@ async def train(startup_info: OrchestratorStartupInfo, *, disposer: Disposer):
+     )
+     disposer.add_exit(checkpointer.close)
+ 
++    if final_evaluation():
++        await inference_controller.prepare_eval()
++        await eval_dispatcher.dispatch(args.start_rollout_id - 1, force=True)
++        return
++
+     if args.num_rollout > args.start_rollout_id and args.eval_interval is not None and not args.skip_eval_before_train:
+         await inference_controller.prepare_eval()
+         if args.start_rollout_id == 0:
+@@ -149,10 +155,17 @@ async def train(startup_info: OrchestratorStartupInfo, *, disposer: Disposer):
+         remove_rollout_data_refs(args, rollout_data_pack)
+         await rollout_executor.release(rollout_id)
+ 
+-        await checkpointer.after_train(rollout_id)
++        ending = finish_due()
++        if ending:
++            logger.info("Time limit or stop request reached. Saving the last completed update.")
++            await save(rollout_id, force_sync=True, save_subdir=None)
++            if not request_final_evaluation():
++                break
++        else:
++            await checkpointer.after_train(rollout_id)
+ 
+         # One predicate for both blocks: the handoff below exists to feed this eval on the last rollout.
+-        eval_due = should_run_periodic_action(rollout_id, args.eval_interval, num_rollout_per_epoch, args.num_rollout)
++        eval_due = ending or should_run_periodic_action(rollout_id, args.eval_interval, num_rollout_per_epoch, args.num_rollout)
+         if rollout_id + 1 < args.num_rollout or eval_due or checkpointer.exports_engine_weights(rollout_id):
+             if args.colocate_memory_peak_device == "gpu":
+                 await actor_model.clear_memory()
+@@ -178,7 +191,9 @@ async def train(startup_info: OrchestratorStartupInfo, *, disposer: Disposer):
+ 
+         if eval_due:
+             await inference_controller.prepare_eval()
+-            await eval_dispatcher.dispatch(rollout_id, force=rollout_id == args.num_rollout - 1)
++            await eval_dispatcher.dispatch(rollout_id, force=ending or rollout_id == args.num_rollout - 1)
++        if ending:
++            break
+ 
+         if (
+             args.debug_exit_after_rollout is not None
