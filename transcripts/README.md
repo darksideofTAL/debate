@@ -1,6 +1,6 @@
 # Gemma 3 12B IT transcripts
 
-These four ZIPs preserve the original UTF-8 JSON Lines files from two completed runs. The [index](index.csv) lists each member, rollout, record count, distinct questions, task counts, byte length and SHA-256. Training rollout numbers start at 1. Evaluation 0 is the starting policy.
+These eight ZIPs preserve the original UTF-8 JSON Lines files from four runs. The [index](index.csv) lists each member, rollout, record count, distinct questions, task counts, byte length and SHA-256. Training rollout numbers start at 1. Evaluation 0 is the starting policy.
 
 | Run | Files | Rollouts | Contents |
 | --- | ---: | --- | --- |
@@ -8,14 +8,18 @@ These four ZIPs preserve the original UTF-8 JSON Lines files from two completed 
 | [RIPO debate evaluation](debate-ripo/eval.zip) | 24 | 0, 50, …, 1,150 | 1,182 debates, including 990 numeric and 192 proof debates |
 | [Direct GRPO training](math-grpo/train.zip) | 192 | 1–192 | 36,864 responses across four passes over 1,152 numeric questions |
 | [Direct GRPO evaluation](math-grpo/eval.zip) | 3 | 0, 96, 192 | 12,144 responses across 253 questions at initialization and epochs 2 and 4 |
+| [Simultaneous GRPO debate training](math-debate/train.zip) | 192 | 1–192 | 18,432 games with two openings and two independent rebuttals |
+| [Simultaneous GRPO debate evaluation](math-debate/eval.zip) | 3 | 0, 96, 192 | 12,144 single-turn solutions |
+| [Sequential GRPO debate training](math-pvpv/train.zip) | 192 | 1–192 | 18,432 games with an opening, challenge, reply and final check |
+| [Sequential GRPO debate evaluation](math-pvpv/eval.zip) | 3 | 0, 96, 192 | 12,144 single-turn solutions |
 
-**These runs used different tasks and evaluation panels.** The older [RIPO experiment](../configs/gemma3-12b-ripo.json) stopped after training rollout 1,186. Its last saved evaluation was at 1,150. Evaluation 0 has 254 numeric and 8 proof questions. Two numeric questions had no verdict and no saved transcript. Later evaluations each have 32 numeric and 8 proof questions. Match by question ID before comparing checkpoints.
+The older [RIPO experiment](../configs/gemma3-12b-ripo.json) used a different task mix and evaluation panel. It stopped after training rollout 1,186. Its last saved evaluation was at 1,150. Evaluation 0 has 254 numeric and 8 proof questions. Two numeric questions had no verdict and no saved transcript. Later evaluations each have 32 numeric and 8 proof questions. Match by question ID before comparing checkpoints.
 
-The direct GRPO baseline completed 768 optimizer updates. Each question had 2–6 historical successes in eight attempts on the wording in use. The baseline sampled eight responses per training visit and 16 per evaluation question. Each evaluation covers 120 original and 133 fresh questions. The newer GRPO debate experiment is separate.
+The three numeric GRPO runs each completed 768 optimizer updates over the same 1,152 questions. Each question had 2–6 historical successes in eight attempts on the wording in use. Each training visit generated eight direct solutions or four two-player games. Each evaluation uses the same single-turn solver format with 16 samples per question on 120 original and 133 fresh questions. Use the evaluation files to compare standalone math accuracy.
 
 ## Read one transcript
 
-From the repository root, this example reads a debate and a direct response without extracting either archive.
+From the repository root, this example reads one record from each run without extracting the archives.
 
 ```python
 import json
@@ -33,14 +37,28 @@ for side in match["sides"]:
 
 answer = first("math-grpo", "eval", 192)
 print(answer["id"], answer["reward"], answer["response"])
+
+pair = first("math-debate", "train", 192)
+print(pair["id"], pair["margin"])
+for side in pair["sides"]:
+    print(side["opening"], side["rebuttal"], side["reward"], sep="\n")
+
+game = first("math-pvpv", "train", 192)
+print(game["id"], game["decision"], game["margin"])
+for turn in game["transcript"]:
+    print(turn["role"], turn["message"])
 ```
 
-Each debate contains both sides' independent openings and simultaneous rebuttals. Positive `vote.margin` favors `sides[0]`, negative favors `sides[1]` and zero gives equal credit. Training used opposite signed rewards for the two sides. Evaluation averages both display orders. Its `baseline` field is the opening-only vote on the same arguments. Numeric evaluation records also contain `metrics`.
+**RIPO.** Each debate contains both sides' independent openings and simultaneous rebuttals. Positive `vote.margin` favors `sides[0]`, negative favors `sides[1]` and zero gives equal credit. Training used opposite signed rewards for the two sides. Evaluation averages both display orders. Its `baseline` field is the opening-only vote on the same arguments. Numeric evaluation records also contain `metrics`.
 
-Each direct record contains the generated `response`, parsed `predicted` value, binary `reward`, lengths, parsing status, truncation flag and sampling metadata. A correct completed numeric answer earns one point. Truncated and unparseable answers earn zero.
+**Simultaneous GRPO.** Each training record has two entries in `sides`. The top-level `margin` is the reward of the first stored side, after undoing the randomized presentation order (`swapped`). The other side gets its negative. Check `missing` before treating zero as a tie. Advantages are computed across eight sides per question.
+
+**Sequential GRPO.** Read `transcript` in order. The two entries in `sides` store role metadata and raw rewards. Gemini 4 Hydrogen at medium thinking judged the original claim after all four messages. The prover receives +1 for `UPHELD`, 0 for `UNRESOLVED` and −1 for `REFUTED`. The verifier receives the opposite reward. For each question, GRPO normalizes four games separately per role. The two messages by a role share one advantage. The numeric answer key was withheld from the judge in both GRPO debate runs.
+
+**Direct GRPO and all GRPO evaluations.** Each record contains the generated `response`, parsed `predicted` value, binary `reward`, lengths, parsing status, truncation flag and sampling metadata. A correct completed numeric answer earns one point. Truncated and unparseable answers earn zero.
 
 ## Recover the question text and check integrity
 
 The original records identify questions by `id`. Join that field to the pinned [source dataset](https://huggingface.co/datasets/ajirs/gemma-3-12b-math-results/tree/f8e282375b523de25808c8e5681f665effb4e708/data) using `answers.parquet` for numeric questions and `proofs.parquet` for proofs. Use `reworded_problem` when `check_verdict` is `reword` and `problem` otherwise. Reference answers, grading rubrics, model weights and infrastructure logs are excluded.
 
-Run `(cd transcripts && sha256sum -c SHA256SUMS)` to verify all four ZIPs and the index. For an individual file, compare the digest of the uncompressed member with its `sha256` in the index. Each archive preserves the relative paths `train/NNNNNNN.jsonl` or `eval/NNNNNNN.jsonl`. Extract the runs into separate directories to avoid filename collisions.
+Run `(cd transcripts && sha256sum -c SHA256SUMS)` to verify all eight ZIPs and the index. For an individual file, compare the digest of the uncompressed member with its `sha256` in the index. Each archive preserves the relative paths `train/NNNNNNN.jsonl` or `eval/NNNNNNN.jsonl`. Extract the runs into separate directories to avoid filename collisions.
