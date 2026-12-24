@@ -60,7 +60,7 @@ The first rule can reward a critic for a mistake made by the proposer. The secon
 
 ## Reproduce
 
-Run from `experiments/role-average` on the repository's main branch. The data preparation step reads the pinned [two-sided archive](../archive/two-sided-grpo.zip) locally. Only the allowlisted input files are extracted. No training answer keys are included. The smoke and main jobs in different arms share the GPU lock and Vertex spending ledger.
+Run from `experiments/role-average` on the repository's main branch. The data preparation step reads the pinned [two-sided archive](../archive/two-sided-grpo.zip) locally. Only the allowlisted input files are extracted. The training file contains no keys. The separate smoke evaluation has labels for two training questions, and neither smoke policy is reused. The smoke and main jobs in different arms share the GPU lock and Vertex spending ledger.
 
 ```bash
 python3 -m venv .venv
@@ -89,3 +89,15 @@ bash run.sh smoke independent
 bash run.sh main opposite
 bash run.sh main independent
 ```
+
+## Verify the comparison offline
+
+The scoring scripts read the public transcript ZIPs by default. Before the archives exist, pass `--results /path/to/results` to use a local directory containing `opposite/main` and `independent/main`. Adding `--smoke` selects the two preflight runs instead. The main comparison requires all expected questions, claims, samples and policy versions at rollouts 0 and 48.
+
+```bash
+python compare.py
+python -m pip install 'pyarrow>=18'
+python audit.py /path/to/answers.parquet
+```
+
+Use the [pinned public answers file](https://huggingface.co/datasets/ajirs/gemma-3-12b-math-results/blob/f8e282375b523de25808c8e5681f665effb4e708/data/answers.parquet). The audit validates its hash and wording before joining by question ID. It reconstructs the evidence digest, critic verdict, raw rewards and sign of both advantages, then checks question order against direct GRPO. `accepted_off_key` counts all accepted integers that disagree with the key. `proposer_positive_off_key` counts the subset with positive GRPO advantage. An all-accepted group gives no advantage to any proposal.
