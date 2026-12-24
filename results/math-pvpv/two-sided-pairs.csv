@@ -1,0 +1,3 @@
+start,end,total,mixed,mixed_decided,correct_wins,both_right,both_right_decided,both_wrong,both_wrong_decided,invalid,invalid_decided
+1,96,9216,2774,2711,2689,1989,1107,4230,1566,223,136
+1,192,18432,5875,5731,5692,4573,2625,7588,2858,396,254

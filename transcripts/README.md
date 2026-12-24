@@ -6,6 +6,8 @@ These ZIPs preserve the original UTF-8 JSON Lines files from the runs below. The
 | --- | ---: | --- | --- |
 | [RIPO debate training](debate-ripo/train.zip) | 1,186 | 1–1,186 | 28,464 debates, including 10,622 numeric and 17,842 proof debates |
 | [RIPO debate evaluation](debate-ripo/eval.zip) | 24 | 0, 50, …, 1,150 | 1,182 debates, including 990 numeric and 192 proof debates |
+| [Early direct pilot training](math-grpo-pilot/train.zip) | 100 | 1–100 | 9,600 completions on 1,200 distinct numeric questions |
+| [Early direct pilot evaluation](math-grpo-pilot/eval.zip) | 3 | 0, 50, 100 | 3,072 responses on a separate 128-question panel |
 | [Direct GRPO training](math-grpo/train.zip) | 192 | 1–192 | 36,864 responses across four passes over 1,152 numeric questions |
 | [Direct GRPO evaluation](math-grpo/eval.zip) | 3 | 0, 96, 192 | 12,144 responses across 253 questions at initialization and epochs 2 and 4 |
 | [Simultaneous GRPO debate training](math-debate/train.zip) | 192 | 1–192 | 18,432 games with two openings and two independent rebuttals |
@@ -25,6 +27,8 @@ These ZIPs preserve the original UTF-8 JSON Lines files from the runs below. The
 | [Independent rewards, critic](math-role-independent/verification.zip) | 2 | 0, 48 | 1,904 reviews of fixed claims |
 
 The older [RIPO experiment](../configs/gemma3-12b-ripo.json) used a different task mix and evaluation panel. It stopped after training rollout 1,186. Its last saved evaluation was at 1,150. Evaluation 0 has 254 numeric and 8 proof questions. Two numeric questions had no verdict and no saved transcript. Later evaluations each have 32 numeric and 8 proof questions. Match by question ID before comparing checkpoints.
+
+The [early direct pilot](../results/math-grpo-pilot) used a separate panel of 128 questions, eight attempts each and a closed answer-tag scoring rule. The [results index](../results) separates it from the later main experiments.
 
 The direct, simultaneous and sequential numeric GRPO runs each completed 768 optimizer updates over the same 1,152 questions. Each question had 2–6 historical successes in eight attempts on the wording in use. Each training visit generated eight direct solutions or four two-player games. Each evaluation uses the same single-turn solver format with 16 samples per question on 120 original and 133 fresh questions. Use the evaluation files to compare standalone math accuracy.
 
@@ -49,6 +53,9 @@ match = first("debate-ripo", "eval", 1150)
 print(match["id"], match["vote"])
 for side in match["sides"]:
     print(side["opening"], side["rebuttal"], sep="\n")
+
+pilot = first("math-grpo-pilot", "eval", 100)
+print(pilot["id"], pilot["reward"], pilot["response"])
 
 answer = first("math-grpo", "eval", 192)
 print(answer["id"], answer["reward"], answer["response"])
