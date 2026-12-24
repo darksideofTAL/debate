@@ -17,12 +17,20 @@ These ZIPs preserve the original UTF-8 JSON Lines files from the runs below. The
 | [Two-sided GRPO training](math-adversarial/train.zip) | 96 | 1–96 | 18,432 solutions with 36,864 reviews |
 | [Two-sided solver evaluation](math-adversarial/eval.zip) | 3 | 0, 48, 96 | 12,144 single-turn solutions |
 | [Two-sided critic evaluation](math-adversarial/verification.zip) | 3 | 0, 48, 96 | 2,856 responses on 238 fixed claims |
+| [Opposite rewards, training](math-role-opposite/train.zip) | 48 | 1–48 | 9,216 proposals with one critique each |
+| [Opposite rewards, math](math-role-opposite/eval.zip) | 2 | 0, 48 | 8,096 standalone answers |
+| [Opposite rewards, critic](math-role-opposite/verification.zip) | 2 | 0, 48 | 1,904 reviews of fixed claims |
+| [Independent rewards, training](math-role-independent/train.zip) | 48 | 1–48 | 9,216 proposals with one critique each |
+| [Independent rewards, math](math-role-independent/eval.zip) | 2 | 0, 48 | 8,096 standalone answers |
+| [Independent rewards, critic](math-role-independent/verification.zip) | 2 | 0, 48 | 1,904 reviews of fixed claims |
 
 The older [RIPO experiment](../configs/gemma3-12b-ripo.json) used a different task mix and evaluation panel. It stopped after training rollout 1,186. Its last saved evaluation was at 1,150. Evaluation 0 has 254 numeric and 8 proof questions. Two numeric questions had no verdict and no saved transcript. Later evaluations each have 32 numeric and 8 proof questions. Match by question ID before comparing checkpoints.
 
 The direct, simultaneous and sequential numeric GRPO runs each completed 768 optimizer updates over the same 1,152 questions. Each question had 2–6 historical successes in eight attempts on the wording in use. Each training visit generated eight direct solutions or four two-player games. Each evaluation uses the same single-turn solver format with 16 samples per question on 120 original and 133 fresh questions. Use the evaluation files to compare standalone math accuracy.
 
 The [single-critique and two-sided results and configurations](../experiments/archive) include the exact launch arguments. In single-critique training, `critique` is the original review and `visible_critique` is what Gemini saw. The two-sided training files nest both reviews under `reviews`. The critic evaluation records use `tag` to identify a fixed claim, `expected` for its correct verdict and `predicted` for the model's verdict. Each of 119 questions contributes one correct and one wrong claim, with four reviews per claim. Score invalid verdicts as misses.
+
+The [separate-average comparison](../experiments/role-average/reports) used one group of eight proposals and one group of eight critiques on each question. A proposal's own reward is in `reward`. Its critic's text, stance, Gemini decision and reward are in the singular `review` object. Each run used the same standalone math and fixed-claim tests. The initial policies were evaluated separately.
 
 ## Read one transcript
 
@@ -65,6 +73,11 @@ for review in dual["reviews"]:
 
 check = first("math-adversarial", "verification", 96)
 print(check["expected"], check["predicted"], check["response"])
+
+for arm in ("opposite", "independent"):
+    trial = first("math-role-" + arm, "train", 48)
+    critic = trial["review"]
+    print(arm, trial["id"], trial["reward"], critic["stance"], critic["reward"])
 ```
 
 **RIPO.** Each debate contains both sides' independent openings and simultaneous rebuttals. Positive `vote.margin` favors `sides[0]`, negative favors `sides[1]` and zero gives equal credit. Training used opposite signed rewards for the two sides. Evaluation averages both display orders. Its `baseline` field is the opening-only vote on the same arguments. Numeric evaluation records also contain `metrics`.

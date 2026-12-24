@@ -1,0 +1,286 @@
+{
+  "actions_per_optimizer_step": {
+    "critic": 48,
+    "proposer": 48
+  },
+  "code_sha256": {
+    "code/mathgrpo/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "code/mathgrpo/outcome.py": "a63759f037b406120a94c2219653481dac703d1d22828effdc732bc4d11d4476",
+    "code/mathgrpo/prompt.txt": "e2effb063736e82628611bf0b69ce73a4605e34bd247c449cb53a72bc01200c3",
+    "code/mathgrpo/record.py": "610a562b4a2af0df938938ecd47c0b29ae4caa752fa4a9eab280b55c5b959eac",
+    "code/scripts/check.py": "86d7be387968d5a89bec83c6e236981372cfe4979b88ccb58abc10d29c63cb90",
+    "code/scripts/check_adapter.py": "6fb4cbc5d78e9e14a88401589a1dbd94b57260ca6744a5b288ae6e31e5071d7e",
+    "code/scripts/check_merge.py": "6393408ea9d72ee8804d60a89982bf302c13e92ab7e4574ff215e7bf88497a4f",
+    "code/scripts/check_state.py": "6e11fa00bf34261813a97554f0174bcd3bd9333d84e9ea3db4fa1b758a8f148d",
+    "code/scripts/miles.patch": "d3f9d35ff6f813efebaa6661e1422cb27f11e94e260962c4532e2f848aa64632",
+    "code/scripts/runtime.env": "7285c435840716bd9eb2cc28277480d85f1fcba4aa5af07dc61a9b008652d9c3",
+    "code/scripts/train.sh": "caef769ae223b1e377742ab319899e1036d6c99f54a40b2c33b060002792e9f8",
+    "code/scripts/verify_smoke.py": "622f254a43e4e13f1f92d8fba92f06e37777abacf17869b28439fd293667efda",
+    "code/src/debate/__init__.py": "35cf4d7b0fcc5cf01440d6abff559d1c6985cd58a25976c20b97110312857057",
+    "code/src/debate/data.py": "ca426eab793fa645c0b71d124576095fdbcadd9e6cffd61b8c0f321b1343799d",
+    "code/src/debate/lora.py": "3fa0192f61b9b975a00b67dece181faa2b8c1b48d77fef679d3694671b41d15b",
+    "code/src/debate/metrics.py": "3d124d3030b7d74d58c7708a68678afa3fabe8dece27af9a713e865751efc993",
+    "code/src/debate/miles_backend.py": "ebfb8fe069d999aea6efc881cd45378d4179804f0531fbd276a3b93160ca2a80",
+    "code/src/debate/model.py": "4653fe337336025bd8238dc0b893ef799577d0e68b6cdf88f475eee82af9d1e6",
+    "code/src/debate/protocol.py": "5aac6e2e3caabfbb47665c78c4ec857bfaa73ba3775d85669f75b75aaded907a",
+    "code/src/debate/rollout.py": "26138f7092d1053127614b62c8fbe26817cea087e8d283c653b83cd6f464673a",
+    "code/src/debate/runtime.py": "c59f7b9333fecb6aaf9b5578923f7be2698589ce536ba78ebd2d5a7fd406b6c4",
+    "code/src/debate/vertex.py": "295b8919e2be69a9d00aae5c3d36788dbb69296e51502bbb8aa74d6296d21cd3"
+  },
+  "epochs": 1,
+  "hardware": "4 x H100 80GB",
+  "independent_starts": true,
+  "judge": "gemini-4-hydrogen",
+  "model": "google/gemma-3-12b-it",
+  "model_revision": "96b6f1eccf38110c56df3a15bffe176da04bfd80",
+  "optimizer_steps_per_arm": 192,
+  "per_role_loss_weight": 0.5,
+  "rollout_backend": "SGLang",
+  "rollouts_per_arm": 48,
+  "runs": {
+    "independent": {
+      "ARM": "independent",
+      "adapter_forward_verified": true,
+      "checkpoints": [
+        {
+          "B_frobenius_norm": 0.12666017262324372,
+          "changed_B_matrices": 192,
+          "epoch": 1,
+          "factors": 384,
+          "optimizer_steps": 48,
+          "question_visits": 288,
+          "rollout": 12,
+          "sample_offset": 288,
+          "samples": 4608
+        },
+        {
+          "B_frobenius_norm": 0.33284756206191385,
+          "changed_B_matrices": 192,
+          "epoch": 1,
+          "factors": 384,
+          "optimizer_steps": 96,
+          "question_visits": 576,
+          "rollout": 24,
+          "sample_offset": 576,
+          "samples": 9216
+        },
+        {
+          "B_frobenius_norm": 0.4614217635479917,
+          "changed_B_matrices": 192,
+          "epoch": 1,
+          "factors": 384,
+          "optimizer_steps": 144,
+          "question_visits": 864,
+          "rollout": 36,
+          "sample_offset": 864,
+          "samples": 13824
+        },
+        {
+          "B_frobenius_norm": 0.5475226433792978,
+          "changed_B_matrices": 192,
+          "epoch": 1,
+          "factors": 384,
+          "optimizer_steps": 192,
+          "question_visits": 1152,
+          "rollout": 48,
+          "sample_offset": 1152,
+          "samples": 18432
+        }
+      ],
+      "preflight": {
+        "critic_positive": 10,
+        "critic_positive_correct": 10,
+        "critic_positive_invalid": 0,
+        "critic_positive_refute": 0,
+        "critic_positive_support": 10,
+        "games": 32,
+        "mixed_critic": 2,
+        "mixed_proposer": 1,
+        "optimizer_steps": 2,
+        "questions": 4,
+        "used_to_initialize_main": false,
+        "zero_gradient_step_indices": [
+          0
+        ]
+      },
+      "training": {
+        "clip_fraction": {
+          "last": 0.0008464731508865952,
+          "max": 0.003081786963674757,
+          "mean": 0.0010982920273872117,
+          "min": 0.00019387296633794905
+        },
+        "critic_agreement": {
+          "last": 0.6822916666666666,
+          "max": 0.6927083333333334,
+          "mean": 0.5478515625,
+          "min": 0.4270833333333333
+        },
+        "elapsed_minutes": 132.73428906599682,
+        "entropy": {
+          "last": 0.35427525639533997,
+          "max": 0.4390730381011963,
+          "mean": 0.31060064901430257,
+          "min": 0.21458101272583008
+        },
+        "grad_norm": {
+          "last": 0.07724598795175552,
+          "max": 0.5339106321334839,
+          "mean": 0.12732199094413468,
+          "min": 0.05465700104832649
+        },
+        "input_tokens": 18264159,
+        "learning_rate": {
+          "last": 1.485972333426052e-05,
+          "max": 1.5e-05,
+          "mean": 1.2507474797269334e-05,
+          "min": 2.34375e-07
+        },
+        "output_tokens": 9976663,
+        "requests": 9200,
+        "responses": 9199,
+        "train_acceptance": {
+          "last": 0.6927083333333334,
+          "max": 0.7864583333333333,
+          "mean": 0.5924479166666666,
+          "min": 0.4791666666666667
+        },
+        "zero_grad_steps": []
+      },
+      "verified_tokens": {
+        "arm": "independent",
+        "critic_mixed": 982,
+        "games": 9216,
+        "optimizer_steps": 192,
+        "prompt_tokens": 16207549,
+        "proposer_mixed": 947,
+        "stage": "main",
+        "tokens": 14081283
+      }
+    },
+    "opposite": {
+      "ARM": "opposite",
+      "adapter_forward_verified": true,
+      "checkpoints": [
+        {
+          "B_frobenius_norm": 0.11868859942029703,
+          "changed_B_matrices": 192,
+          "epoch": 1,
+          "factors": 384,
+          "optimizer_steps": 48,
+          "question_visits": 288,
+          "rollout": 12,
+          "sample_offset": 288,
+          "samples": 4608
+        },
+        {
+          "B_frobenius_norm": 0.31240571982366017,
+          "changed_B_matrices": 192,
+          "epoch": 1,
+          "factors": 384,
+          "optimizer_steps": 96,
+          "question_visits": 576,
+          "rollout": 24,
+          "sample_offset": 576,
+          "samples": 9216
+        },
+        {
+          "B_frobenius_norm": 0.4359292644704232,
+          "changed_B_matrices": 192,
+          "epoch": 1,
+          "factors": 384,
+          "optimizer_steps": 144,
+          "question_visits": 864,
+          "rollout": 36,
+          "sample_offset": 864,
+          "samples": 13824
+        },
+        {
+          "B_frobenius_norm": 0.5339107536899558,
+          "changed_B_matrices": 192,
+          "epoch": 1,
+          "factors": 384,
+          "optimizer_steps": 192,
+          "question_visits": 1152,
+          "rollout": 48,
+          "sample_offset": 1152,
+          "samples": 18432
+        }
+      ],
+      "preflight": {
+        "critic_positive": 5,
+        "critic_positive_correct": 0,
+        "critic_positive_invalid": 1,
+        "critic_positive_refute": 0,
+        "critic_positive_support": 4,
+        "games": 32,
+        "mixed_critic": 2,
+        "mixed_proposer": 2,
+        "optimizer_steps": 2,
+        "questions": 4,
+        "used_to_initialize_main": false,
+        "zero_gradient_step_indices": [
+          0
+        ]
+      },
+      "training": {
+        "clip_fraction": {
+          "last": 0.0008221070282161235,
+          "max": 0.0035190326161682606,
+          "mean": 0.001156428476274919,
+          "min": 0.00039292136207222936
+        },
+        "critic_agreement": {
+          "last": 0.6145833333333334,
+          "max": 0.703125,
+          "mean": 0.5355902777777778,
+          "min": 0.3697916666666667
+        },
+        "elapsed_minutes": 137.72757238149643,
+        "entropy": {
+          "last": 0.3001136779785156,
+          "max": 0.4404752254486084,
+          "mean": 0.3044602300868266,
+          "min": 0.20190722942352296
+        },
+        "grad_norm": {
+          "last": 0.08632484078407288,
+          "max": 0.3098626434803009,
+          "mean": 0.11571385333081707,
+          "min": 0.05465516448020935
+        },
+        "input_tokens": 18444873,
+        "learning_rate": {
+          "last": 1.485972333426052e-05,
+          "max": 1.5e-05,
+          "mean": 1.2507474797269334e-05,
+          "min": 2.34375e-07
+        },
+        "output_tokens": 10042668,
+        "requests": 9188,
+        "responses": 9187,
+        "train_acceptance": {
+          "last": 0.65625,
+          "max": 0.7604166666666667,
+          "mean": 0.5958116319444444,
+          "min": 0.421875
+        },
+        "zero_grad_steps": []
+      },
+      "verified_tokens": {
+        "arm": "opposite",
+        "critic_mixed": 930,
+        "games": 9216,
+        "optimizer_steps": 192,
+        "prompt_tokens": 16315174,
+        "proposer_mixed": 930,
+        "stage": "main",
+        "tokens": 14285103
+      }
+    }
+  },
+  "thinking": "MEDIUM",
+  "trainer": "Miles",
+  "trainer_backend": "FSDP",
+  "training_questions": 1152
+}

@@ -2,6 +2,8 @@
 
 Can a shared policy learn to solve numeric problems and to recognize wrong answers when the two roles get separate GRPO baselines? This experiment changes one line of the incentive scheme between two fresh training runs. Both use the same frozen 1,152 training questions, data order, generation limits, optimizer configuration and evaluations. Each question had 2–6 historical successes in eight attempts. No proof questions are included.
 
+**Both runs completed.** See [results, confidence intervals and the training audit](reports) for the comparison.
+
 ## Game and rewards
 
 Gemma 3 12B IT samples eight independent solutions to a question. The same weights produce **one** critique per solution. The critic sees its own assigned solution and ends with `SUPPORT`, `REFUTE` or `UNSURE`. Gemini 4 Hydrogen with MEDIUM thinking reads the question, solution, proposed integer and critique, then judges the integer. The trainer withholds the training answer key from both models.
@@ -92,7 +94,7 @@ bash run.sh main independent
 
 ## Verify the comparison offline
 
-The scoring scripts read the public transcript ZIPs by default. Before the archives exist, pass `--results /path/to/results` to use a local directory containing `opposite/main` and `independent/main`. Adding `--smoke` selects the two preflight runs instead. The main comparison requires all expected questions, claims, samples and policy versions at rollouts 0 and 48.
+The scoring scripts read the public transcript ZIPs by default. For your own runs, pass `--results /path/to/results` to use a local directory containing `opposite/main` and `independent/main`. Adding `--smoke` selects the two preflight runs instead. The main comparison requires all expected questions, claims, samples and policy versions at rollouts 0 and 48.
 
 ```bash
 python compare.py
