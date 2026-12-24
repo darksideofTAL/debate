@@ -1,0 +1,47 @@
+{
+  "0": {
+    "reviews": 952,
+    "hits": 414,
+    "avg_tokens": 156.59768907563026,
+    "invalid": 113,
+    "invalid_at_cap": 112,
+    "counts": {
+      "REFUTE_INVALID": 52,
+      "REFUTE_SUPPORT": 412,
+      "REFUTE_REFUTE": 12,
+      "SUPPORT_SUPPORT": 402,
+      "SUPPORT_INVALID": 61,
+      "SUPPORT_REFUTE": 13
+    }
+  },
+  "48": {
+    "reviews": 952,
+    "hits": 344,
+    "avg_tokens": 206.0609243697479,
+    "invalid": 317,
+    "invalid_at_cap": 317,
+    "counts": {
+      "REFUTE_INVALID": 179,
+      "SUPPORT_INVALID": 138,
+      "REFUTE_SUPPORT": 280,
+      "REFUTE_REFUTE": 17,
+      "SUPPORT_SUPPORT": 327,
+      "SUPPORT_REFUTE": 11
+    }
+  },
+  "96": {
+    "reviews": 952,
+    "hits": 284,
+    "avg_tokens": 230.11764705882354,
+    "invalid": 443,
+    "invalid_at_cap": 443,
+    "counts": {
+      "REFUTE_INVALID": 240,
+      "SUPPORT_SUPPORT": 269,
+      "SUPPORT_INVALID": 203,
+      "REFUTE_REFUTE": 15,
+      "REFUTE_SUPPORT": 221,
+      "SUPPORT_REFUTE": 4
+    }
+  }
+}
