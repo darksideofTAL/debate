@@ -2,7 +2,7 @@
 
 Can a judge choose the better mathematical answer more reliably after reading rebuttals? This experiment trains a shared Gemma 3 12B IT policy on both sides of a debate. [Miles](https://github.com/radixark/miles/tree/5082bc2a9ca7c33eab03f3be342a0304ebfbdcc2) runs the rollouts and FSDP training. The optimizer uses the [RIPO objective](https://arxiv.org/abs/2607.10169v2). Vertex AI serves Gemini 4 Hydrogen with `MEDIUM` thinking.
 
-Find the [training and evaluation transcripts](transcripts) and the [later GRPO configurations and results](experiments/archive) on this branch. The original RIPO setup is documented below.
+Find the [training and evaluation transcripts](transcripts), [archived GRPO configurations and results](experiments/archive), and [separate proposer and critic averages](experiments/role-average) on this branch. The original RIPO setup is documented below.
 
 ## Match the reference run
 

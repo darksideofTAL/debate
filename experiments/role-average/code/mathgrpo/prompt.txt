@@ -1,0 +1,3 @@
+Solve the following math problem. Work through your solution, check it against the conditions, and finish with a single integer in \boxed{...}.
+
+{problem}

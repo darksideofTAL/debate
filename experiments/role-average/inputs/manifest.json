@@ -1,0 +1,31 @@
+{
+  "actions_per_question": 16,
+  "attempts": 8,
+  "batch": 24,
+  "control_sha256": "10293e3b64148635a23dfb5ffea3116e2f2b450957ae04c866c239bb7ef11bbb",
+  "epochs": 1,
+  "eval": {
+    "n": 253
+  },
+  "eval_attempts": 16,
+  "fixed_claims": 238,
+  "lr_decay_steps": 1920,
+  "preview": false,
+  "reviews_per_solution": 1,
+  "rollout_horizon": 48,
+  "rollouts_per_epoch": 48,
+  "seed": 42,
+  "sha256": {
+    "eval.json": "04c8fbfbf41726e77cbab1f1f13bf9fd71c4ef608399cdf67b5d4a9817f81413",
+    "eval.jsonl": "3ff23a279fd4623cc97b585c0bfd917644378b4c9fc53c39766ea2ac38f79e4c",
+    "smoke.json": "2da6703c5a11cf28d7b21a6746b85df1ea67585a25d2f195dffd6e57b98b7a9d",
+    "smoke.jsonl": "82f53c82574822742f7374409b6ee570c0d7dca7dcf0f59aa63e8b1c9eb0dc8c",
+    "train.jsonl": "ff7719371fc19ffd22c7c3b21f46ffd7da7538cd9f7d7ea56e3dd4058022d7fd",
+    "verify-eval.jsonl": "18747e986c48844269287f2539ad740841f4650e464f01da4c7ceeccfb3238ae",
+    "verify-smoke.jsonl": "7ade1f43e2e6f66dd063368c6d073b45517e3e99dcf26bb3bc909508a12c823e"
+  },
+  "train": {
+    "n": 1152
+  },
+  "verify_samples_per_claim": 4
+}

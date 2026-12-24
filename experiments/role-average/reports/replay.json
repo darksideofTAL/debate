@@ -1,0 +1,66 @@
+{
+  "first": {
+    "independent": {
+      "flat_groups": 396,
+      "mixed_groups": 1908,
+      "positive": 6815,
+      "positive_agrees": 6815,
+      "positive_forfeit": 0,
+      "positive_refute": 157,
+      "positive_support": 6658,
+      "positive_truncated": 0,
+      "raw_wins": 7975
+    },
+    "opposite": {
+      "flat_groups": 472,
+      "mixed_groups": 1832,
+      "positive": 6460,
+      "positive_agrees": 144,
+      "positive_forfeit": 117,
+      "positive_invalid": 2651,
+      "positive_refute": 151,
+      "positive_support": 3658,
+      "positive_truncated": 2649,
+      "raw_wins": 7252
+    },
+    "totals": {
+      "forfeits": 121,
+      "games": 18432,
+      "invalid": 6175,
+      "proposer_mixed": 1832,
+      "question_visits": 2304
+    }
+  },
+  "second": {
+    "independent": {
+      "flat_groups": 449,
+      "mixed_groups": 1855,
+      "positive": 6621,
+      "positive_agrees": 6621,
+      "positive_forfeit": 0,
+      "positive_refute": 150,
+      "positive_support": 6471,
+      "positive_truncated": 0,
+      "raw_wins": 7869
+    },
+    "opposite": {
+      "flat_groups": 472,
+      "mixed_groups": 1832,
+      "positive": 6462,
+      "positive_agrees": 140,
+      "positive_forfeit": 117,
+      "positive_invalid": 2629,
+      "positive_refute": 146,
+      "positive_support": 3687,
+      "positive_truncated": 2624,
+      "raw_wins": 7254
+    },
+    "totals": {
+      "forfeits": 121,
+      "games": 18432,
+      "invalid": 6272,
+      "proposer_mixed": 1832,
+      "question_visits": 2304
+    }
+  }
+}

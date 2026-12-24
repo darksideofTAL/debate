@@ -1,0 +1,5 @@
+-r requirements.txt
+huggingface-hub==2.8.0
+safetensors==0.8.0
+transformers==5.19.0
+torch==2.10.0

@@ -1,0 +1,15 @@
+50b2f405ba56a26d4913fd772089992252d7f942123cc0a034d96424221ba946  gemma-3-12b-it-text/added_tokens.json
+fe16baf728db49457cde32802cd7efc0ac8a7a9877dbe22fe3322b2d9dc6ccd9  gemma-3-12b-it-text/chat_template.json
+4373f7aacb88a6c2459fe5f32708689358fe133e2bafc4ca15c29bbbad726e79  gemma-3-12b-it-text/config.json
+fd9324becc53c4be610db39e13a613006f09fd6ef71a95fb6320dc33157490a3  gemma-3-12b-it-text/generation_config.json
+0f8ae79afe89bbb20f97bd15a39385048619c0830fed6b2e5dfe60ceb3d5aac3  gemma-3-12b-it-text/model-00001-of-00005.safetensors
+7b210075aae8485516ae1044b3f7fd74ec3c4b0852ce8c0915a9b940fe49eef0  gemma-3-12b-it-text/model-00002-of-00005.safetensors
+bbe408af8946ab08de54aafe319a61bb2e5f412172282a5af09c7c02ec575225  gemma-3-12b-it-text/model-00003-of-00005.safetensors
+56ba6ff9a57e49949517780b0e056d40bcb1244c2bf8cbbcab9efdf108171721  gemma-3-12b-it-text/model-00004-of-00005.safetensors
+b5adecb701431b9e1a7f05e60ba6fcd112da46d50882492117e20c004aa7d1b1  gemma-3-12b-it-text/model-00005-of-00005.safetensors
+e0da58629ef6deaefa00dc3cddb14500a88c53817f121e97e67f13254187b542  gemma-3-12b-it-text/model.safetensors.index.json
+68bb0544a2e7a94cd0ab199db9a97595c15ccc9458b50591f6a309fecb88abde  gemma-3-12b-it-text/revision
+2f7b0adf4fb469770bb1490e3e35df87b1dc578246c5e7e6fc76ecf33213a397  gemma-3-12b-it-text/special_tokens_map.json
+4667f2089529e8e7657cfb6d1c19910ae71ff5f28aa7ab2ff2763330affad795  gemma-3-12b-it-text/tokenizer.json
+1299c11d7cf632ef3b4e11937501358ada021bbdf7c47638d13c0ee982f2e79c  gemma-3-12b-it-text/tokenizer.model
+bfe25c2735e395407beb78456ea9a6984a1f00d8c16fa04a8b75f2a614cf53e1  gemma-3-12b-it-text/tokenizer_config.json
